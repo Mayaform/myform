@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>職場環境のご意見箱</title>
+    <style>
+        body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif; background-color: #f0f2f5; padding: 20px; line-height: 1.6; }
+        .container { max-width: 500px; background: white; padding: 35px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); margin: auto; }
+        h2 { color: #2c3e50; text-align: center; margin-top: 0; }
+        p.subtitle { font-size: 0.85em; color: #7f8c8d; text-align: center; margin-bottom: 30px; }
+        .item { margin-bottom: 25px; }
+        label { display: block; margin-bottom: 10px; font-weight: bold; color: #34495e; }
+        textarea, select { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; box-sizing: border-box; font-size: 16px; transition: border-color 0.3s; }
+        textarea:focus, select:focus { outline: none; border-color: #1a73e8; }
+        
+        /* バリデーションエラー時のスタイル（任意） */
+        textarea:invalid:focus { border-color: #e74c3c; }
+
+        .btn { width: 100%; padding: 16px; background-color: #1a73e8; color: white; border: none; border-radius: 10px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background-color 0.3s, transform 0.1s; }
+        .btn:hover { background-color: #1557b0; }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+        
+        #thanks-message { display: none; text-align: center; padding: 20px 0; }
+        .success-icon { font-size: 60px; margin-bottom: 20px; display: block; }
+        .back-link { display: inline-block; margin-top: 20px; color: #1a73e8; text-decoration: none; cursor: pointer; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="form-area">
+        <h2>📢 職場環境のご意見箱</h2>
+        <p class="subtitle">※このフォームは完全匿名です。安心してお書きください。</p>
+        
+        <form id="work-survey-form" action="https://formspree.io/f/xbdqgjkz" method="POST">
+            <div class="item">
+                <label>今の職場環境はどうですか？ 🏢</label>
+                <select name="満足度">
+                    <option value="満足">満足している</option>
+                    <option value="普通">普通</option>
+                    <option value="改善希望">改善してほしい点がある</option>
+                </select>
+            </div>
+
+            <div class="item">
+                <label>具体的な意見や悩み（自由記述） ✍️</label>
+                <textarea 
+                    name="ご意見内容" 
+                    rows="6" 
+                    required 
+                    minlength="10" 
+                    placeholder="状況を具体的にお書きください（10文字以上）"
+                ></textarea>
+            </div>
+
+            <button type="submit" id="submit-btn" class="btn">意見を送信する</button>
+        </form>
+    </div>
+
+    <div id="thanks-message">
+        <span class="success-icon">🕊️</span>
+        <h2>送信が完了しました</h2>
+        <p>貴重なご意見をありがとうございます。<br>お預かりした内容は、より良い職場づくりのために活用させていただきます。</p>
+        <span class="back-link" onclick="window.location.reload();">← フォームに戻る</span>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("work-survey-form");
+    const formArea = document.getElementById("form-area");
+    const thanksMessage = document.getElementById("thanks-message");
+    const submitBtn = document.getElementById("submit-btn");
+
+    form.addEventListener("submit", function(event) {
+        // HTMLのバリデーション（minlengthなど）を通っているか最終確認
+        if (!form.checkValidity()) {
+            return;
+        }
+
+        event.preventDefault(); 
+        
+        submitBtn.innerText = "送信中...";
+        submitBtn.disabled = true;
+
+        const data = new FormData(event.target);
+
+        fetch(event.target.action, {
+            method: form.method,
+            body: data,
+            headers: { 'Accept': 'application/json' }
+        }).then(response => {
+            if (response.ok) {
+                formArea.style.display = "none";
+                thanksMessage.style.display = "block";
+            } else {
+                alert("エラーが発生しました。再度お試しください。");
+                submitBtn.innerText = "意見を送信する";
+                submitBtn.disabled = false;
+            }
+        }).catch(error => {
+            alert("ネットワークエラーが発生しました。");
+            submitBtn.innerText = "意見を送信する";
+            submitBtn.disabled = false;
+        });
+    });
+</script>
+
+</body>
+</html>
